@@ -3,6 +3,7 @@ create table if not exists public.photos (
   id uuid default gen_random_uuid() primary key,
   title text not null,
   image_url text not null,
+  image_path text,
   description text,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
@@ -17,6 +18,11 @@ create policy "Public read access"
 
 create policy "Public insert access"
   on public.photos for insert
+  with check (true);
+
+create policy "Public update access"
+  on public.photos for update
+  using (true)
   with check (true);
 
 create policy "Public delete access"
@@ -39,3 +45,12 @@ create policy "Public read photos bucket"
 create policy "Public upload photos bucket"
   on storage.objects for insert
   with check (bucket_id = 'photos');
+
+create policy "Public update photos bucket"
+  on storage.objects for update
+  using (bucket_id = 'photos')
+  with check (bucket_id = 'photos');
+
+create policy "Public delete photos bucket"
+  on storage.objects for delete
+  using (bucket_id = 'photos');
