@@ -1,5 +1,5 @@
 class Photo {
-  final int id;
+  final String id;
   final String title;
   final String? description; // boleh kosong (null safety)
   final String imageUrl; // alamat gambar untuk ditampilkan
@@ -17,8 +17,9 @@ class Photo {
 
   /// Mengubah satu baris tabel (Map) menjadi objek Photo.
   factory Photo.fromMap(Map<String, dynamic> map) {
+    final rawId = map['id'];
     return Photo(
-      id: (map['id'] as num).toInt(),
+      id: rawId is String ? rawId : rawId.toString(),
       title: map['title'] as String,
       description: map['description'] as String?,
       imageUrl: map['image_url'] as String,

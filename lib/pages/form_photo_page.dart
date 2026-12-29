@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -20,6 +22,7 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
   late final TextEditingController _judul;
   late final TextEditingController _deskripsi;
   XFile? _gambarBaru;
+  Uint8List? _bytesGambarBaru;
   bool _menyimpan = false;
 
   bool get _modeEdit => widget.photo != null;
@@ -45,9 +48,18 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
         maxWidth: 1280,
         imageQuality: 80,
       );
-      if (hasil != null) {
-        setState(() => _gambarBaru = hasil); // null = dibatalkan
+      if (hasil == null) return; // dibatalkan
+
+      Uint8List? bytes;
+      if (kIsWeb) {
+        bytes = await hasil.readAsBytes();
       }
+
+      if (!mounted) return;
+      setState(() {
+        _gambarBaru = hasil;
+        _bytesGambarBaru = bytes;
+      });
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -103,6 +115,12 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
 
   Widget _pratinjau() {
     if (_gambarBaru != null) {
+      if (kIsWeb) {
+        if (_bytesGambarBaru == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return Image.memory(_bytesGambarBaru!, fit: BoxFit.cover);
+      }
       return Image.file(File(_gambarBaru!.path), fit: BoxFit.cover);
     }
     if (_modeEdit) {
@@ -135,8 +153,9 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed:
-                    _menyimpan ? null : () => _pilihGambar(ImageSource.gallery),
+                    onPressed: _menyimpan
+                        ? null
+                        : () => _pilihGambar(ImageSource.gallery),
                     icon: const Icon(Icons.photo_library),
                     label: const Text('Galeri'),
                   ),
@@ -144,8 +163,9 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton.icon(
-                    onPressed:
-                    _menyimpan ? null : () => _pilihGambar(ImageSource.camera),
+                    onPressed: _menyimpan
+                        ? null
+                        : () => _pilihGambar(ImageSource.camera),
                     icon: const Icon(Icons.photo_camera),
                     label: const Text('Kamera'),
                   ),
