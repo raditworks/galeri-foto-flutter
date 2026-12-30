@@ -113,7 +113,7 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
     }
   }
 
-  Widget _pratinjau() {
+  Widget _pratinjau(ColorScheme scheme) {
     if (_gambarBaru != null) {
       if (kIsWeb) {
         if (_bytesGambarBaru == null) {
@@ -126,11 +126,28 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
     if (_modeEdit) {
       return Image.network(widget.photo!.imageUrl, fit: BoxFit.cover);
     }
-    return const Center(child: Text('Belum ada gambar'));
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.add_photo_alternate_outlined,
+            size: 36,
+            color: scheme.secondary,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Belum ada gambar',
+            style: TextStyle(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: Text(_modeEdit ? 'Edit Foto' : 'Tambah Foto')),
       body: Form(
@@ -140,15 +157,19 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
           children: [
             AspectRatio(
               aspectRatio: 4 / 3,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ColoredBox(
-                  color: Colors.black12,
-                  child: _pratinjau(),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: scheme.outline),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(15),
+                  child: _pratinjau(scheme),
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
@@ -156,17 +177,17 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
                     onPressed: _menyimpan
                         ? null
                         : () => _pilihGambar(ImageSource.gallery),
-                    icon: const Icon(Icons.photo_library),
+                    icon: const Icon(Icons.photo_library_rounded),
                     label: const Text('Galeri'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
                   child: OutlinedButton.icon(
                     onPressed: _menyimpan
                         ? null
                         : () => _pilihGambar(ImageSource.camera),
-                    icon: const Icon(Icons.photo_camera),
+                    icon: const Icon(Icons.photo_camera_rounded),
                     label: const Text('Kamera'),
                   ),
                 ),
@@ -179,31 +200,36 @@ class _FormPhotoPageState extends State<FormPhotoPage> {
               maxLength: 100,
               decoration: const InputDecoration(
                 labelText: 'Judul',
-                border: OutlineInputBorder(),
               ),
               validator: (v) =>
               (v == null || v.trim().isEmpty) ? 'Judul wajib diisi' : null,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             TextFormField(
               controller: _deskripsi,
               enabled: !_menyimpan,
               maxLines: 3,
               decoration: const InputDecoration(
                 labelText: 'Deskripsi (opsional)',
-                border: OutlineInputBorder(),
+                alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _menyimpan ? null : _simpan,
-              child: _menyimpan
-                  ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-                  : const Text('Simpan'),
+            const SizedBox(height: 18),
+            SizedBox(
+              height: 46,
+              child: FilledButton(
+                onPressed: _menyimpan ? null : _simpan,
+                child: _menyimpan
+                    ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+                    : const Text('Simpan'),
+              ),
             ),
           ],
         ),
